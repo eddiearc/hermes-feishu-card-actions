@@ -1,0 +1,13 @@
+name: feishu-card-actions
+version: "0.1.0"
+kind: standalone
+description: Update-safe Feishu/Lark Schema 2.0 check-in cards with callback handling and optional Hermes Kanban recording.
+author: idan / two dan
+provides_hooks:
+  - pre_gateway_dispatch
+required_env:
+  - name: FEISHU_APP_ID
+    description: Feishu app ID used by the official Hermes Feishu adapter
+  - name: FEISHU_APP_SECRET
+    description: Feishu app secret used by the official Hermes Feishu adapter
+    password: true
