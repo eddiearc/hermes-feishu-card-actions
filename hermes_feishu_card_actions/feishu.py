@@ -5,6 +5,7 @@ import json
 import os
 import urllib.request
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 from .events import CardAction
@@ -21,9 +22,25 @@ def _post_json(url: str, payload: dict[str, Any], *, headers: dict[str, str] | N
         return json.loads(response.read().decode("utf-8"))
 
 
+def _read_hermes_env() -> dict[str, str]:
+    path = Path(os.getenv("HERMES_HOME", "~/.hermes")).expanduser() / ".env"
+    values: dict[str, str] = {}
+    try:
+        for raw in path.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if not line or line.startswith("#") or "=" not in line:
+                continue
+            key, value = line.split("=", 1)
+            values[key.strip()] = value.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return values
+
+
 def tenant_token_from_env() -> str:
-    app_id = os.getenv("FEISHU_APP_ID") or os.getenv("LARK_APP_ID")
-    app_secret = os.getenv("FEISHU_APP_SECRET") or os.getenv("LARK_APP_SECRET")
+    file_env = _read_hermes_env()
+    app_id = os.getenv("FEISHU_APP_ID") or os.getenv("LARK_APP_ID") or file_env.get("FEISHU_APP_ID") or file_env.get("LARK_APP_ID")
+    app_secret = os.getenv("FEISHU_APP_SECRET") or os.getenv("LARK_APP_SECRET") or file_env.get("FEISHU_APP_SECRET") or file_env.get("LARK_APP_SECRET")
     if not app_id or not app_secret:
         raise RuntimeError("missing Feishu app credentials")
     result = _post_json(

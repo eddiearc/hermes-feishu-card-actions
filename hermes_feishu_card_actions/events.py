@@ -12,7 +12,7 @@ VALID_ACTIONS = frozenset({"done", "skip", "snooze_10"})
 _KANBAN_TASK_ID = re.compile(r"t_[0-9a-f]{8}\Z")
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(frozen=True)
 class CardAction:
     action: str
     message_id: str

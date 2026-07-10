@@ -6,9 +6,12 @@ def test_build_checkin_card_uses_schema_2_callback_behaviors():
         title="Daily check-in",
         prompt="Did you finish the task?",
         kanban_task_id="t_deadbeef",
+        reminder_key="2026-07-10 12:00",
+        mention_all=True,
     )
 
     assert card["schema"] == "2.0"
+    assert card["body"]["elements"][0]["content"].startswith("<at id=all></at>")
     assert "action" not in {element["tag"] for element in card["body"]["elements"]}
 
     buttons = [
@@ -32,6 +35,7 @@ def test_build_checkin_card_uses_schema_2_callback_behaviors():
                     "version": 1,
                     "action": button["behaviors"][0]["value"]["action"],
                     "kanban_task_id": "t_deadbeef",
+                    "reminder_key": "2026-07-10 12:00",
                 },
             }
         ]

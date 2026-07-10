@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "hermes-feishu-card-actions"
 version = "0.1.0"
 description = "Hermes plugin for Feishu Schema 2.0 check-in card actions"
-requires-python = ">=3.10"
+requires-python = ">=3.9"
 license = {text = "MIT"}
 
 [tool.pytest.ini_options]
