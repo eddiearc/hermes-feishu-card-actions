@@ -1,7 +1,11 @@
 from pathlib import Path
 
 from hermes_feishu_card_actions.events import CardAction
-from hermes_feishu_card_actions.processor import ActionProcessor, JsonDedupStore
+from hermes_feishu_card_actions.processor import (
+    ActionProcessor,
+    JsonDedupStore,
+    JsonSnoozeScheduler,
+)
 
 
 class FakeUpdater:
@@ -53,15 +57,26 @@ def test_processor_updates_card_records_kanban_and_persists_dedup(tmp_path: Path
     assert again.process(action()) is False
 
 
-def test_processor_snooze_card_is_explicitly_record_only(tmp_path: Path):
+def test_processor_snooze_schedules_followup_and_updates_card(tmp_path: Path):
     updater = FakeUpdater()
+    reminder_state = tmp_path / "reminder.json"
     processor = ActionProcessor(
         updater=updater,
         recorder=FakeRecorder(),
         dedup=JsonDedupStore(tmp_path / "dedup.json"),
+        snooze_scheduler=JsonSnoozeScheduler(reminder_state),
     )
 
     assert processor.process(action(token="snooze", state="snooze_10")) is True
     content = updater.calls[0][1]["body"]["elements"][0]["content"]
     assert "已延后 10 分钟" in content
-    assert "仅记录状态" in content
+    assert "会再次提醒" in content
+
+    import json
+
+    state = json.loads(reminder_state.read_text())
+    assert len(state["snoozed"]) == 1
+    queued = state["snoozed"][0]
+    assert queued["source_key"] == "2026-07-10 12:00"
+    assert queued["slot"] == "snooze"
+    assert queued["label"] == "延后提醒：补做 1 组俯卧撑"

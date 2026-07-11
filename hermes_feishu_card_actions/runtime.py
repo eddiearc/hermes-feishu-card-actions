@@ -12,7 +12,7 @@ from pathlib import Path
 from .events import CardAction
 from .feishu import FeishuCardUpdater
 from .hook import make_pre_gateway_dispatch
-from .processor import ActionProcessor, JsonDedupStore
+from .processor import ActionProcessor, JsonDedupStore, JsonSnoozeScheduler
 
 logger = logging.getLogger(__name__)
 
@@ -72,5 +72,8 @@ def create_hook():
         updater=FeishuCardUpdater(),
         recorder=KanbanRecorder(),
         dedup=JsonDedupStore(hermes_home / "state" / "feishu-card-actions.json"),
+        snooze_scheduler=JsonSnoozeScheduler(
+            hermes_home / "state" / "pushup_break_reminder_state.json"
+        ),
     )
     return make_pre_gateway_dispatch(BackgroundProcessor(processor))

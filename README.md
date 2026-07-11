@@ -48,7 +48,7 @@ Send it as a Feishu `interactive` message. Schema 2.0 buttons use `behaviors: [{
 
 The official Hermes Feishu adapter receives `card.action.trigger` and creates a `MessageEvent`. This plugin parses `MessageEvent.raw_message`, queues side effects on a worker, and returns `{"action": "skip"}` so no agent/LLM response is generated.
 
-`done` and `skip` replace the original card and remove its buttons. `snooze_10` currently updates and records the status only; it does **not** schedule a second reminder by itself.
+`done` and `skip` replace the original card and remove its buttons. `snooze_10` records a follow-up in `$HERMES_HOME/state/pushup_break_reminder_state.json`; the five-minute reminder watchdog sends it once its ten-minute due time is reached (normally within 0–5 minutes after the exact due time).
 
 ## Tests
 
